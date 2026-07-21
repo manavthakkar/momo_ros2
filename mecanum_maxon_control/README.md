@@ -10,10 +10,8 @@ Wheel order and CAN node mapping:
 3. rear-left (`cia402_device_3`)
 4. rear-right (`cia402_device_4`)
 
-Before driving, measure the robot and edit `config/controller.yaml`. In particular,
-set wheel radius, wheelbase, track width, gearbox ratio, motor directions, and a
-conservative motor-rpm limit. The default motor directions assume right-side motors
-are mounted as mirror images; test each wheel off the ground and correct the signs.
+The checked-in controller configuration contains the dimensions, 21:1 gearbox
+ratio, node order, and motor directions verified on this MoMo robot.
 
 ## Build
 
@@ -46,15 +44,40 @@ cannot discover system ROS packages such as `diagnostic_updater`.
 
 ## CAN and launch
 
+### After every PC reboot
+
+This PC does not currently configure `can0` persistently. After every reboot (or
+after reconnecting/resetting the CAN adapter), initialize SocketCAN at the EPOS4
+bus rate before starting ROS 2:
+
 ```bash
 sudo ip link set can0 down 2>/dev/null || true
 sudo ip link set can0 type can bitrate 1000000 restart-ms 100
 sudo ip link set can0 up
 ip -details -statistics link show can0
+```
 
+The final command must show `can0` as `UP` and bitrate `1000000`. If `can0` does
+not exist, verify that the Kvaser USB adapter is connected, then run:
+
+```bash
+sudo modprobe kvaser_usb
+ip link show can0
+```
+
+No separate EPOS4 initialization command is required. The launch file resets,
+configures, starts, and enables all four CANopen drives. Once `can0` is up, launch:
+
+```bash
 sudo -E bash -c "source /opt/ros/jazzy/setup.bash && \
   source /home/itlbot2/ros2_jazzy/install/setup.bash && \
   ros2 launch mecanum_maxon_control mecanum_drive.launch.py"
+```
+
+Wait for this message before publishing `/cmd_vel`:
+
+```text
+All four EPOS4 drives initialized in profile velocity mode
 ```
 
 The CANopen container needs raw SocketCAN access on this PC, so launch it with

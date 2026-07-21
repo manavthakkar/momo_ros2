@@ -1,0 +1,11 @@
+# This repository preserves only the Maxon mecanum controller and the patched
+# ros2_canopen source required to build it. Ignore all other ROS source trees.
+/*
+!/.gitignore
+!/mecanum_maxon_control/
+!/mecanum_maxon_control/**
+!/ros2_canopen/
+!/ros2_canopen/**
+
+**/__pycache__/
+**/*.py[cod]

@@ -85,3 +85,10 @@ Use `k` or the space bar to send zero velocity and stop the robot.
 
 Mecanum strafing uses `linear.y`; forward/reverse uses `linear.x`; rotation uses
 `angular.z`.
+
+## MoMo drivetrain calibration
+
+The controller uses the dimensions and conversion from the original MoMo ROS 1
+configuration: 0.10 m wheel radius, 0.54 m wheelbase, 0.58 m track width, and a
+21:1 motor-to-wheel reduction. CANopen nodes 1 through 4 correspond to
+front-left, front-right, rear-left, and rear-right respectively.

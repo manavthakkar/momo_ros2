@@ -22,6 +22,8 @@ class MecanumEpos4Controller(Node):
         self.declare_parameter('gear_ratio', 1.0)
         self.declare_parameter('motor_directions', [1.0, -1.0, 1.0, -1.0])
         self.declare_parameter('max_motor_rpm', 1000.0)
+        self.declare_parameter('max_linear_velocity', 4.0)
+        self.declare_parameter('max_angular_velocity', 3.0)
         self.declare_parameter('max_wheel_acceleration', 8.0)
         self.declare_parameter('command_timeout', 0.30)
         self.declare_parameter('publish_rate', 50.0)
@@ -37,6 +39,10 @@ class MecanumEpos4Controller(Node):
         self.gear_ratio = float(self.get_parameter('gear_ratio').value)
         self.directions = list(self.get_parameter('motor_directions').value)
         self.max_rpm = float(self.get_parameter('max_motor_rpm').value)
+        self.max_linear_velocity = float(
+            self.get_parameter('max_linear_velocity').value)
+        self.max_angular_velocity = float(
+            self.get_parameter('max_angular_velocity').value)
         self.max_accel = float(self.get_parameter('max_wheel_acceleration').value)
         self.timeout = float(self.get_parameter('command_timeout').value)
         self.rate = float(self.get_parameter('publish_rate').value)
@@ -87,7 +93,12 @@ class MecanumEpos4Controller(Node):
         self.get_logger().info('Mecanum controller waiting for four EPOS4 drives')
 
     def cmd_vel_callback(self, msg):
-        vx, vy, wz = msg.linear.x, msg.linear.y, msg.angular.z
+        vx = max(-self.max_linear_velocity,
+                 min(self.max_linear_velocity, msg.linear.x))
+        vy = max(-self.max_linear_velocity,
+                 min(self.max_linear_velocity, msg.linear.y))
+        wz = max(-self.max_angular_velocity,
+                 min(self.max_angular_velocity, msg.angular.z))
         raw = [
             (vx - vy - self.k * wz) / self.radius,
             (vx + vy + self.k * wz) / self.radius,

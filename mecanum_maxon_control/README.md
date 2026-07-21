@@ -91,12 +91,42 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.05, y: 0.0}, angular: {z: 0.0}}"
 ```
 
-The controller latches the last velocity until a new command arrives. For joystick
-teleoperation (hold button 4 as the dead-man switch):
+The controller latches the last velocity until a new command arrives. The joystick
+teleoperation node sends a zero command when its enable button is released, so the
+robot stops even though the underlying controller uses latched commands.
+
+### Logitech F710 joystick
+
+Connect the F710 USB receiver, put the switch on the front of the gamepad in `X`
+(XInput) mode, and turn the gamepad on. Verify Linux can see it before launching:
 
 ```bash
-ros2 launch mecanum_maxon_control mecanum_teleop.launch.py
+lsusb | grep -i logitech
+ls -l /dev/input/js*
 ```
+
+The configuration is taken from the original MoMo backup:
+
+- Hold **LB** (button 4) for normal driving.
+- Hold **RB** (button 5) for low-speed precision driving.
+- Left stick up/down controls forward/reverse (`linear.x`).
+- Left stick left/right controls mecanum strafing (`linear.y`).
+- Right stick left/right controls rotation (`angular.z`).
+- Release LB or RB to stop.
+
+The launch file starts CANopen motor control, the joystick driver, and the joystick
+to `/cmd_vel` converter together. Run it instead of `mecanum_drive.launch.py`:
+
+```bash
+sudo -E bash -c "source /opt/ros/jazzy/setup.bash && \
+  source /home/itlbot2/ros2_jazzy/install/setup.bash && \
+  ros2 launch mecanum_maxon_control mecanum_teleop.launch.py"
+```
+
+Wait for `All four EPOS4 drives initialized in profile velocity mode` before
+driving. If `/dev/input/js0` is absent, reconnect the receiver, confirm the pad is
+in X mode, and press a gamepad button. The ROS 2 joystick driver selects joystick
+device 0 by default.
 
 For keyboard control, leave `mecanum_drive.launch.py` running and use:
 

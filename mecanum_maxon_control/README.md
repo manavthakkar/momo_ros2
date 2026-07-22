@@ -12,6 +12,8 @@ Wheel order and CAN node mapping:
 
 The checked-in controller configuration contains the dimensions, 21:1 gearbox
 ratio, node order, and motor directions verified on this MoMo robot.
+The motor command clamp is 3000 RPM (about 1.50 m/s straight-line speed), below
+the 3170 RPM maximum profile velocity configured in all four EPOS4 DCF files.
 
 ## Build
 
@@ -107,8 +109,8 @@ ls -l /dev/input/js*
 
 The configuration is taken from the original MoMo backup:
 
-- Hold **LB** (button 4) for normal driving.
-- Hold **RB** (button 5) for low-speed precision driving.
+- Hold **LB** (button 4) for normal driving (up to 1.0 m/s and 1.5 rad/s).
+- Hold **RB** (button 5) for turbo driving (up to 1.5 m/s and 2.0 rad/s).
 - Left stick up/down controls forward/reverse (`linear.x`).
 - Left stick left/right controls mecanum strafing (`linear.y`).
 - Right stick left/right controls rotation (`angular.z`).
@@ -127,6 +129,35 @@ Wait for `All four EPOS4 drives initialized in profile velocity mode` before
 driving. If `/dev/input/js0` is absent, reconnect the receiver, confirm the pad is
 in X mode, and press a gamepad button. The ROS 2 joystick driver selects joystick
 device 0 by default.
+
+### Changing joystick speed
+
+Joystick speed is controlled in
+`mecanum_maxon_control/config/teleop_joy.yaml`:
+
+- `scale_linear.x` and `scale_linear.y` are the LB translation limits in m/s.
+- `scale_angular.yaw` is the LB rotation limit in rad/s.
+- `scale_linear_turbo.x` and `scale_linear_turbo.y` are the RB turbo
+  translation limits in m/s.
+- `scale_angular_turbo.yaw` is the RB turbo rotation limit in rad/s.
+
+The controller also applies a final motor-speed ceiling using `max_motor_rpm` in
+`mecanum_maxon_control/config/controller.yaml`. With the configured 21:1 gearbox
+and 0.10 m wheel radius, 1000 motor RPM is approximately 0.50 m/s and the current
+3000 RPM limit is approximately 1.50 m/s. Increasing only the joystick scales
+above that limit will not make the wheels turn faster.
+
+Do not set `max_motor_rpm` above the EPOS4 `max profile velocity` of 3170 RPM
+configured in the four motor DCF files. After changing either YAML file, rebuild
+and restart the launch file:
+
+```bash
+cd /home/itlbot2/ros2_jazzy
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+colcon build --symlink-install --packages-select mecanum_maxon_control
+source install/setup.bash
+```
 
 For keyboard control, leave `mecanum_drive.launch.py` running and use:
 

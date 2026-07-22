@@ -9,7 +9,9 @@ mecanum_epos4_controller:
     # Node order: front-left, front-right, rear-left, rear-right.
     # All EPOS4 units use the same command sign on this robot.
     motor_directions: [1.0, 1.0, 1.0, 1.0]
-    max_motor_rpm: 1000.0
+    # Keep below the EPOS4 max profile velocity of 3170 rpm configured in the
+    # motor DCF files. At 21:1 with 0.10 m wheels, 3000 rpm is about 1.50 m/s.
+    max_motor_rpm: 3000.0
     max_linear_velocity: 4.0
     max_angular_velocity: 3.0
     # 1 m/s^2 chassis acceleration = 10 wheel rad/s^2 at r=0.10 m,

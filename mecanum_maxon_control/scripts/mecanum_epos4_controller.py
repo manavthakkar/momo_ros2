@@ -25,6 +25,7 @@ class MecanumEpos4Controller(Node):
         self.declare_parameter('max_linear_velocity', 4.0)
         self.declare_parameter('max_angular_velocity', 3.0)
         self.declare_parameter('max_wheel_acceleration', 8.0)
+        self.declare_parameter('max_wheel_deceleration', 8.0)
         self.declare_parameter('command_timeout', 0.30)
         self.declare_parameter('publish_rate', 50.0)
         self.declare_parameter('auto_start', True)
@@ -44,6 +45,7 @@ class MecanumEpos4Controller(Node):
         self.max_angular_velocity = float(
             self.get_parameter('max_angular_velocity').value)
         self.max_accel = float(self.get_parameter('max_wheel_acceleration').value)
+        self.max_decel = float(self.get_parameter('max_wheel_deceleration').value)
         self.timeout = float(self.get_parameter('command_timeout').value)
         self.rate = float(self.get_parameter('publish_rate').value)
         self.service_timeout = float(self.get_parameter('service_timeout').value)
@@ -151,8 +153,13 @@ class MecanumEpos4Controller(Node):
             (self.get_clock().now() - self.last_cmd).nanoseconds * 1e-9 > self.timeout
         )
         desired = [0.0] * 4 if stale else self.targets
-        step = self.max_accel / self.rate
         for i in range(4):
+            slowing_down = (
+                abs(desired[i]) < abs(self.outputs[i]) or
+                desired[i] * self.outputs[i] < 0.0
+            )
+            limit = self.max_decel if slowing_down else self.max_accel
+            step = limit / self.rate
             delta = max(-step, min(step, desired[i] - self.outputs[i]))
             self.outputs[i] += delta
             changed = (self.last_sent[i] is None or

@@ -159,6 +159,21 @@ colcon build --symlink-install --packages-select mecanum_maxon_control
 source install/setup.bash
 ```
 
+Acceleration and stopping response are controlled by `max_wheel_acceleration`
+and `max_wheel_deceleration` in `config/controller.yaml`, with the corresponding
+EPOS profile objects `0x6083` and `0x6084` in
+`config/maxon_mecanum_bus/bus.yml`. Both currently correspond to approximately
+10000 motor RPM/s, giving approximately 0.3 seconds to reach maximum speed or
+stop from it. Keep each software limit consistent with its EPOS limit when
+tuning the response.
+
+These 10000 RPM/s acceleration and deceleration values were tested on the MoMo
+robot and produced responsive driving without the previous slow takeoff or the
+wheels continuing to spin after releasing the joystick. For reference, the old
+2000 RPM/s values took approximately 1.5 seconds to accelerate to or stop from
+the 3000 RPM maximum. Test future changes with the wheels clear of the floor
+before driving on the ground.
+
 For keyboard control, leave `mecanum_drive.launch.py` running and use:
 
 ```bash

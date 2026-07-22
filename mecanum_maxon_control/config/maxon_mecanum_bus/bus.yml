@@ -36,8 +36,8 @@ defaults:
     - {index: 0x60C2, sub_index: 1, value: 10}
     - {index: 0x60C2, sub_index: 2, value: -3}
     - {index: 0x6081, sub_index: 0, value: 1000}
-    - {index: 0x6083, sub_index: 0, value: 2000}
-    - {index: 0x6084, sub_index: 0, value: 2000}
+    - {index: 0x6083, sub_index: 0, value: 10000}
+    - {index: 0x6084, sub_index: 0, value: 10000}
     # This ros2_canopen branch always runs homing from /init. Method 37 uses
     # the current shaft position as home without moving the wheel.
     - {index: 0x6098, sub_index: 0, value: 37}
